@@ -2,19 +2,45 @@
 
 namespace Sh4msi\FilamentOtp;
 
+use Closure;
 use Filament\Facades\Filament;
 use Filament\Panel;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 
 class FilamentOtp
 {
+    /**
+     * @var (Closure(Authenticatable, ?Panel): mixed)|null
+     */
+    protected static ?Closure $mfaChallengeCallback = null;
+
     protected string $model;
 
     public function __construct()
     {
         $this->model = config('filament-otp.user_model');
+    }
+
+    /**
+     * Register a custom handler invoked when an OTP-verified user must complete
+     * Filament MFA before final login (e.g., redirect to a custom challenge route).
+     *
+     * @param  (Closure(Authenticatable, ?Panel): mixed)|null  $callback
+     */
+    public static function handleMfaChallengeUsing(?Closure $callback): void
+    {
+        static::$mfaChallengeCallback = $callback;
+    }
+
+    /**
+     * @return (Closure(Authenticatable, ?Panel): mixed)|null
+     */
+    public static function getMfaChallengeCallback(): ?Closure
+    {
+        return static::$mfaChallengeCallback;
     }
 
     public function getUser(?string $loginId = null): ?Model

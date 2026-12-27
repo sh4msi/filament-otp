@@ -61,6 +61,16 @@ return [
     'rate_limit_decay_seconds' => 30,
 
     /**
+     * Maximum invalid OTP verification attempts before invalidating the session token
+     */
+    'verify_max_attempts' => 5,
+
+    /**
+     * Decay seconds for invalid OTP verification rate limiting
+     */
+    'verify_decay_seconds' => 300,
+
+    /**
      * Token generator class must implement TokenGeneratorInterface
      */
     'token_generator' => TokenGenerator::class,
