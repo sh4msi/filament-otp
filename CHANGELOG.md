@@ -2,6 +2,40 @@
 
 All notable changes to `filament-otp` will be documented in this file.
 
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## v5.0.0 - 2026-12-28
+
+### Changed
+
+- **BREAKING**: Raised minimum required PHP version from `^8.2` to `^8.3` in `composer.json` (aligned with `openspout/openspout` v4.33.1+ pulled in by `filament/filament`).
+- **BREAKING**: Dropped support for **Laravel 11** (`illuminate/contracts` is now `^12.0 || ^13.0`).
+- **BREAKING**: Dropped `orchestra/testbench` v9 dev dependency (`^10.0 || ^11.0`).
+- Updated GitHub Actions test matrix to drop PHP 8.2 and Laravel 11, run `Install dependencies` under `shell: bash` for cross-OS consistency, and disable `policy.advisories.block` only on ephemeral `prefer-lowest` CI runs.
+
+**Full Changelog**: https://github.com/sh4msi/filament-otp/compare/v4.3.0...v5.0.0
+
+## v4.3.0 - 2026-12-27
+
+### Added
+
+- Support for Filament native multi-factor authentication (MFA) challenges and custom challenge handlers via `FilamentOtp::handleMfaChallengeUsing()` / `FilamentOtp::getMfaChallengeCallback()`.
+- Configurable verification throttling options in `config/filament-otp.php`: `verify_max_attempts` (default `5`) and `verify_decay_seconds` (default `300`).
+- Comprehensive Pest feature tests covering deferred MFA login, digit normalization, leading-zero preservation, panel access guards, and verification rate limiting (`tests/Feature/ConfirmOTPComponentTest.php`, `tests/Fixtures/MfaUser.php`).
+
+### Changed
+
+- Normalized Persian and Arabic-Indic digits and stripped whitespace/hyphens during OTP verification.
+- Preserved leading zeros in OTP codes by validating with `digits` rules instead of numeric casting.
+
+### Security
+
+- Deferred `auth()->login()` until after panel access verification and any required MFA challenge so unauthorized or unchallenged users never trigger `Login` events.
+- Added per-session and per-IP OTP verification rate limiting that invalidates the pending session token after exceeding `verify_max_attempts`.
+
+**Full Changelog**: https://github.com/sh4msi/filament-otp/compare/v4.2.2...v4.3.0
+
 ## v4.2.2 - 2026-10-08
 
 **Full Changelog**: https://github.com/sh4msi/filament-otp/compare/v4.2.0...v4.2.2
