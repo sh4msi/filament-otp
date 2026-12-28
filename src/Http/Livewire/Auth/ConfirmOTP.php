@@ -139,7 +139,7 @@ class ConfirmOTP extends SimplePage
         $this->token = $this->sanitizeToken((string) $value);
     }
 
-    public function getHeading(): string | Htmlable | null
+    public function getHeading(): string | Htmlable
     {
         if (filled($this->userUndertakingMultiFactorAuthentication)) {
             return __('filament-panels::auth/pages/login.multi_factor.heading');
@@ -167,7 +167,12 @@ class ConfirmOTP extends SimplePage
                     return [];
                 }
 
-                return MultiFactorChallenge::make()->getSchemaComponents($user);
+                $challenge = MultiFactorChallenge::make();
+                $method = method_exists($challenge, 'getFormComponents')
+                    ? 'getFormComponents'
+                    : 'getSchemaComponents';
+
+                return $challenge->{$method}($user);
             })
             ->statePath('multiFactorData');
     }
@@ -505,8 +510,8 @@ class ConfirmOTP extends SimplePage
             $ipKey = $this->getVerifyRateLimitKey();
             $sessionKey = $this->getVerifySessionRateLimitKey();
 
-            RateLimiter::hit($ipKey, $decaySeconds);
-            RateLimiter::hit($sessionKey, $decaySeconds);
+            RateLimiter::increment($ipKey, $decaySeconds);
+            RateLimiter::increment($sessionKey, $decaySeconds);
 
             if (
                 RateLimiter::attempts($ipKey) >= $maxAttempts
