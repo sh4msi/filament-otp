@@ -5,6 +5,17 @@ All notable changes to `filament-otp` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v5.0.1 - 2026-12-28
+
+### Fixed
+
+- Updated `ConfirmOTP::getHeading()` return type to `string | Htmlable` for compatibility with newer Filament v5 `BasePage::getHeading()`.
+- Replaced deprecated `RateLimiter::hit()` calls with `RateLimiter::increment()` for Laravel 12/13.
+- Resolved `MultiFactorChallenge::getFormComponents()` / `getSchemaComponents()` dynamically via `ReflectionClass` to avoid deprecation and PHPStan narrowing errors across Filament v4/v5 releases.
+- Skipped native Filament MFA feature tests in `ConfirmOTPComponentTest` when `AppAuthentication` is unavailable (Filament v3 `prefer-lowest` runs).
+
+**Full Changelog**: https://github.com/sh4msi/filament-otp/compare/v5.0.0...v5.0.1
+
 ## v5.0.0 - 2026-12-28
 
 ### Changed
