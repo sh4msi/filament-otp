@@ -323,7 +323,10 @@ it('defers final login and Login event until after Filament native MFA challenge
     expect(Filament::auth()->check())->toBeTrue();
     expect(Filament::auth()->user()->id)->toBe($mfaUser->id);
     Event::assertDispatched(Login::class, fn (Login $event) => $event->user->id === $mfaUser->id);
-});
+})->skip(
+    ! class_exists(AppAuthentication::class),
+    'Filament native MFA requires Filament v4+.',
+);
 
 it('invokes custom MFA challenge callback without calling login prematurely', function () {
     Schema::table('users', function (Blueprint $table) {
@@ -370,7 +373,10 @@ it('invokes custom MFA challenge callback without calling login prematurely', fu
     } finally {
         FilamentOtp::handleMfaChallengeUsing(null);
     }
-});
+})->skip(
+    ! class_exists(AppAuthentication::class),
+    'Filament native MFA requires Filament v4+.',
+);
 
 it('cancels MFA challenge and redirects to login', function () {
     Schema::table('users', function (Blueprint $table) {
@@ -402,4 +408,7 @@ it('cancels MFA challenge and redirects to login', function () {
         ->assertRedirect(route('filament.app.auth.login'));
 
     expect(Filament::auth()->check())->toBeFalse();
-});
+})->skip(
+    ! class_exists(AppAuthentication::class),
+    'Filament native MFA requires Filament v4+.',
+);

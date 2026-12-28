@@ -168,11 +168,13 @@ class ConfirmOTP extends SimplePage
                 }
 
                 $challenge = MultiFactorChallenge::make();
-                $method = method_exists($challenge, 'getFormComponents')
+                $reflection = new \ReflectionClass($challenge);
+                $method = $reflection->hasMethod('getFormComponents')
                     ? 'getFormComponents'
                     : 'getSchemaComponents';
 
-                return $challenge->{$method}($user);
+                /** @var array<mixed> */
+                return $reflection->getMethod($method)->invoke($challenge, $user);
             })
             ->statePath('multiFactorData');
     }
